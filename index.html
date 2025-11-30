@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YusVote — تصويت سريع</title>
+
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* ===== PIN Modal CSS ===== */
+    .pin-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .pin-modal.hidden { display: none; }
+
+    .pin-content {
+      padding: 25px;
+      border-radius: 18px;
+      background: rgba(0,255,255,0.05);
+      border: 1px solid rgba(0,255,255,0.25);
+      backdrop-filter: blur(12px);
+      text-align: center;
+    }
+
+    .pin-content input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 12px;
+      border: 1px solid rgba(0,255,255,0.25);
+      background: rgba(255,255,255,0.08);
+      color: #e9faff;
+      font-size: 16px;
+    }
+    .pin-actions button { margin: 5px; }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas" class="bg-canvas"></canvas>
+
+  <div class="container">
+    <div class="lang-center">
+      <select id="language-switcher">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </div>
+
+    <header class="header card panel-3d" data-tilt>
+      <h1 class="multi" data-ar="YusVote" data-en="YusVote" data-de="YusVote"></h1>
+      <div class="tag multi" data-ar="نسخة تجريبية" data-en="Beta Version" data-de="Beta-Version"></div>
+    </header>
+
+    <main>
+      <section id="creator" class="card panel-3d" data-tilt>
+        <h2 class="multi" data-ar="إنشاء تصويت جديد" data-en="Create New Poll" data-de="Neue Umfrage erstellen"></h2>
+
+        <label class="multi" data-ar="نص السؤال" data-en="Poll Question" data-de="Frage"></label>
+        <input id="poll-title" type="text" class="m-placeholder"
+               data-ar="مثال: من تريد انتخابه كعريف الصف؟"
+               data-en="Example: Who should be class president?"
+               data-de="Beispiel: Wer soll Klassensprecher werden?">
+
+        <label class="multi" data-ar="وصف (اختياري)" data-en="Description (Optional)" data-de="Beschreibung (Optional)"></label>
+        <textarea id="poll-desc" rows="2" class="m-placeholder"
+                  data-ar="شرح قصير" data-en="Short description" data-de="Kurze Beschreibung"></textarea>
+
+        <label class="multi" data-ar="نوع الخيارات" data-en="Option Type" data-de="Option-Typ"></label>
+        <select id="option-type">
+          <option value="number" class="multi" data-ar="أرقام (1,2,3)" data-en="Numbers" data-de="Zahlen"></option>
+          <option value="letter" class="multi" data-ar="أحرف (A,B,C)" data-en="Letters" data-de="Buchstaben"></option>
+          <option value="text" class="multi" data-ar="نصوص" data-en="Text" data-de="Text"></option>
+        </select>
+
+        <label class="multi" data-ar="الخيارات" data-en="Options" data-de="Optionen"></label>
+        <div id="options-list" class="options-list"></div>
+
+        <div class="row">
+          <input id="new-option" type="text" class="m-placeholder"
+                 data-ar="أدخل خيار جديد ثم اضغط إضافة"
+                 data-en="Enter new option and press Add"
+                 data-de="Neue Option eingeben und auf Hinzufügen klicken">
+          <button id="add-option" class="multi small" data-ar="إضافة" data-en="Add" data-de="Hinzufügen"></button>
+        </div>
+
+        <label class="multi" data-ar="انتهاء التصويت (اختياري)" data-en="End Time (Optional)" data-de="Endzeit (Optional)"></label>
+        <input id="end-time" type="datetime-local">
+
+        <div class="hint multi" data-ar="اتركه فارغًا ليبقى التصويت مفتوحًا حتى الإغلاق اليدوي."
+             data-en="Leave empty to keep the poll open until manually closed."
+             data-de="Leer lassen, um die Umfrage offen zu halten, bis sie manuell geschlossen wird."></div>
+
+        <div class="actions">
+          <button id="create" class="multi action-btn" data-ar="إنشاء تصويت" data-en="Create Poll" data-de="Umfrage erstellen"></button>
+          <button id="open-results" class="small ghost">فتح صفحة النتائج</button>
+        </div>
+
+        <div id="share-area" class="share card hidden panel-3d" data-tilt>
+          <h3 class="multi" data-ar="شارك تصويتك" data-en="Share Your Poll" data-de="Teile deine Umfrage"></h3>
+          <div class="share-row"><span class="multi" data-ar="الرابط:" data-en="Link:" data-de="Link:"></span> <span id="share-link" class="muted"></span></div>
+          <div class="share-buttons">
+            <button id="copy-link" class="multi small" data-ar="نسخ الرابط" data-en="Copy Link" data-de="Link kopieren"></button>
+            <button id="download-qr" class="multi small" data-ar="تحميل QR" data-en="Download QR" data-de="QR herunterladen"></button>
+          </div>
+          <div class="qr center"><img id="qr-img" alt="QR Code"></div>
+        </div>
+      </section>
+
+      <section id="voter" class="card hidden panel-3d" data-tilt>
+        <h2 id="v-title" class="multi"></h2>
+        <p id="v-desc" class="muted multi"></p>
+        <div id="v-options" class="v-options"></div>
+        <div class="row">
+          <button id="vote-btn" class="multi" data-ar="إرسال التصويت" data-en="Submit Vote" data-de="Abstimmung senden"></button>
+          <div id="v-status" class="muted"></div>
+        </div>
+
+        <div id="results" class="results hidden">
+          <h3 class="multi" data-ar="النتائج" data-en="Results" data-de="Ergebnisse"></h3>
+          <div id="results-list"></div>
+          <div class="result-actions">
+            <button id="view-results-page" class="small ghost">عرض صفحة النتائج</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PIN Modal -->
+  <div id="pin-modal" class="pin-modal hidden">
+    <div class="pin-content card panel-3d" data-tilt>
+      <h3>أدخل رمز PIN</h3>
+      <input id="pin-input" type="password" placeholder="PIN">
+      <div class="pin-actions">
+        <button id="pin-submit">تأكيد</button>
+        <button id="pin-cancel" class="ghost">إلغاء</button>
+      </div>
+      <div id="pin-error" class="muted" style="display:none;">رمز خاطئ! حاول مرة أخرى.</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // ===== Language Switcher =====
+    const langSwitcher = document.getElementById('language-switcher');
+    const allTexts = document.querySelectorAll('.multi');
+    const allPlaceholders = document.querySelectorAll('.m-placeholder');
+
+    function switchLanguage(lang) {
+      allTexts.forEach(el => {
+        el.textContent = el.getAttribute(`data-${lang}`) || el.textContent;
+      });
+      allPlaceholders.forEach(el => {
+        el.placeholder = el.getAttribute(`data-${lang}`) || "";
+      });
+    }
+    switchLanguage('ar');
+    langSwitcher.addEventListener('change', e => switchLanguage(e.target.value));
+
+    // ===== PIN Logic =====
+    const pinModal = document.getElementById('pin-modal');
+    const pinInput = document.getElementById('pin-input');
+    const pinSubmit = document.getElementById('pin-submit');
+    const pinCancel = document.getElementById('pin-cancel');
+    const pinError = document.getElementById('pin-error');
+
+    const voteBtn = document.getElementById('vote-btn');
+    const CORRECT_PIN = "1234"; // ضع PIN هنا
+
+    voteBtn.addEventListener('click', e => {
+      e.preventDefault();
+      pinModal.classList.remove('hidden');
+      pinInput.value = "";
+      pinError.style.display = "none";
+    });
+
+    pinSubmit.addEventListener('click', () => {
+      if (pinInput.value === CORRECT_PIN) {
+        pinModal.classList.add('hidden');
+        alert("تم التحقق! يمكنك الآن التصويت.");
+        // هنا أضف كود إرسال التصويت الأصلي
+      } else {
+        pinError.style.display = "block";
+      }
+    });
+
+    pinCancel.addEventListener('click', () => {
+      pinModal.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>

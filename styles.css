@@ -1,0 +1,104 @@
+/* CYBERWAVE ULTRA — styles.css (animations, 3D panels, particles-ready) */
+:root{
+  --bg1:#02040d; --bg2:#030a22;
+  --neon1:#00eaff; --neon2:#0fffc3;
+  --glass: rgba(255,255,255,0.05);
+  --glass-border: rgba(0,255,255,0.25);
+  --card-glow: 0 0 25px rgba(0,255,255,0.35);
+  --text:#e9faff; --muted:#97a8bd; --radius:18px; --font:"Cairo",sans-serif;
+}
+
+/* full-screen canvas behind everything */
+.bg-canvas{
+  position:fixed; inset:0; z-index:0;
+  display:block; width:100%; height:100%;
+  pointer-events:none;
+}
+
+/* layout */
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:var(--font); color:var(--text);
+  background: radial-gradient(circle at 10% 10%, #04143333 0%, #000 40%), linear-gradient(180deg,var(--bg1),var(--bg2));
+  min-height:100vh; overflow-x:hidden;
+}
+.container{position:relative; z-index:2; max-width:980px; margin:36px auto; padding:28px}
+
+/* cards & 3D panels */
+.card{
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  border:1px solid var(--glass-border);
+  padding:22px; border-radius:18px; margin-bottom:24px;
+  backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  transition: transform .35s cubic-bezier(.2,.9,.2,1), box-shadow .35s;
+  transform-style:preserve-3d;
+}
+
+/* 3D panel base: slight tilt, shadow & depth */
+.panel-3d{
+  transform: perspective(1000px) translateZ(0);
+  will-change: transform;
+}
+
+/* header */
+.header h1{font-size:50px; margin:0 0 10px; text-align:center;
+  background:linear-gradient(90deg,var(--neon1),var(--neon2));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow:0 0 50px rgba(0,255,255,0.2);
+  animation: glowPulse 2.6s ease-in-out infinite;
+}
+@keyframes glowPulse{0%,100%{text-shadow:0 0 180px rgba(0,255,255,0.15)}50%{text-shadow:0 0 46px rgba(0,255,255,0.3)}}
+.tag{display:inline-block;padding:6px 14px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06); color:var(--muted)}
+
+/* inputs */
+label{display:block;margin:12px 0 6px;color:var(--muted)}
+input,textarea,select{
+  width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.06);
+  background: rgba(0,0,0,0.25); color:var(--text); font-size:15px; transition:all .25s;
+}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 20px rgba(0,255,255,0.08); transform: translateY(-2px)}
+
+/* options list */
+.options-list div{padding:10px;border-radius:12px;margin-bottom:8px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(0,255,255,0.06); transition:all .25s}
+.options-list div:hover{transform:translateX(-6px) scale(1.01); box-shadow:0 8px 26px rgba(0,0,0,0.6)}
+
+/* buttons */
+button{
+  border:none; cursor:pointer; border-radius:14px; padding:10px 16px; font-weight:700;
+  background:linear-gradient(135deg,var(--neon1),var(--neon2)); color:#001b22; box-shadow:0 6px 30px rgba(0,255,255,0.12);
+  transition: transform .22s, box-shadow .22s;
+}
+button:hover{transform:translateY(-4px) scale(1.02); box-shadow:0 10px 40px rgba(0,255,255,0.18)}
+button.small{padding:8px 12px; font-size:14px}
+button.ghost{background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.04)}
+
+/* action btn with pulse */
+.action-btn{position:relative; overflow:hidden}
+.action-btn::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  mix-blend-mode:overlay; pointer-events:none; transform:translateX(-100%)
+}
+.action-btn:hover::before{transform:translateX(0%); transition:transform .9s cubic-bezier(.2,.9,.2,1)}
+
+/* share area small */
+.share .qr img{width:150px; border-radius:12px; box-shadow:0 10px 36px rgba(0,255,255,0.15)}
+
+/* results bars */
+.results .bar{height:20px;border-radius:14px; background:rgba(255,255,255,0.03); overflow:hidden}
+.results .bar-fill{height:100%; background:linear-gradient(90deg,var(--neon1),var(--neon2)); box-shadow:0 8px 20px rgba(0,255,255,0.15); transition:width .6s}
+
+/* hints & muted */
+.hint{color:var(--muted); margin-top:10px}
+.muted{color:var(--muted)}
+
+/* responsive */
+@media (max-width:760px){
+  .container{padding:16px}
+  .header h1{font-size:34px}
+}
+
+/* utility */
+.hidden{display:none}
+
+/* subtle floating shadow for panels */
+.card::after{content:""; position:absolute; inset:auto 8px -18px 8px; height:20px; border-radius:10px; filter:blur(24px); opacity:.22; pointer-events:none; z-index:-1}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>YusVote — النتائج</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <header class="header card">
+      <h1>النتائج</h1>
+      <div class="tag">YusVote</div>
+    </header>
+
+    <main>
+      <section id="results-main" class="card">
+        <h2 id="poll-title"></h2>
+        <p id="poll-desc" class="muted"></p>
+        <div id="results-area"></div>
+        <div style="margin-top:14px">
+          <button id="back" class="small ghost">العودة</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function qs(name){
+      const params = new URLSearchParams(location.search);
+      return params.get(name);
+    }
+    const id = qs('poll');
+    let poll = null;
+    if(id) poll = JSON.parse(localStorage.getItem(id) || 'null');
+    if(!poll){
+      document.getElementById('results-main').innerHTML = '<p>لا توجد نتائج متاحة.</p>';
+    } else {
+      document.getElementById('poll-title').innerText = poll.title;
+      document.getElementById('poll-desc').innerText = poll.desc || '';
+      const area = document.getElementById('results-area');
+      poll.options.forEach((opt,i)=>{
+        const votes = poll.votes ? poll.votes[i] : 0;
+        const total = poll.votes ? poll.votes.reduce((a,b)=>a+b,0) : 0;
+        const pct = total ? Math.round(votes/total*100) : 0;
+        const div = document.createElement('div');
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><strong>${opt}</strong><span>${votes} صوت — ${pct}%</span></div>
+          <div class="results">
+            <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+        area.appendChild(div);
+      });
+    }
+    document.getElementById('back').addEventListener('click', ()=> history.back());
+  </script>
+</body>
+</html>
